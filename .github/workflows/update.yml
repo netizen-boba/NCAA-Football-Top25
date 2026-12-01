@@ -1,11 +1,8 @@
 name: Update Gridiron Index
 
 on:
-  schedule:
-    # Saturday and Sunday mornings, 11:23 UTC (7:23 AM EDT / 6:23 AM EST)
-    - cron: "23 11 * * 0,6"
-    # Wednesday morning: picks up Sunday's AP poll and Tuesday night's CFP committee rankings
-    - cron: "23 11 * * 3"
+  # No GitHub schedule: runs are started by Bob's Claude scheduled task (Sat, Sun, Wed mornings),
+  # which also copies the new page into his Claude artifact. Start one by hand from the Actions tab.
   workflow_dispatch:
 
 permissions:

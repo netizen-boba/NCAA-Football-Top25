@@ -120,6 +120,36 @@
     "WASH",
     "NEB"
    ]
+  },
+  {
+   "date": "2026-12-01T08:00Z",
+   "teams": [
+    "UGA",
+    "UTAH",
+    "TEX",
+    "ND",
+    "TENN",
+    "MIA",
+    "WAKE",
+    "BYU",
+    "TTU",
+    "IOWA",
+    "IU",
+    "USC",
+    "ALA",
+    "UCLA",
+    "OU",
+    "ARIZ",
+    "ORE",
+    "HOU",
+    "FLA",
+    "OSU",
+    "MISS",
+    "WASH",
+    "AUB",
+    "UK",
+    "WIS"
+   ]
   }
  ]
 }

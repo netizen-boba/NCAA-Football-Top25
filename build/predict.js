@@ -5,6 +5,7 @@ const { rankModel } = require('./model.js');
 // Tuned on 2026 walk-forward predictions (see build/validate.js and the project's predictive-model doc).
 const P_DEFAULTS = {
   cap: 28,        // game margins are capped at +-28 before fitting, so blowouts don't dominate
+  capMode: 'expected', // ...or at the expected margin when that is bigger, so beating a big spread is never a penalty
   ridge: 0.5,     // light shrink toward average (half a game at 0) so teams with few games stay sensible
   wPts: 0.25,     // performance blend: 25% scoring-margin rating, 75% yards-per-play rating (converted to points)
   wMkt: 0.5,      // final blend: share given to the market rating implied by past ESPN point spreads
@@ -42,7 +43,16 @@ function rate(D, maxWeek = 99, o = P_DEFAULTS) {
   const n = D.teams.length, ix = t => (t === null ? n : t);
   const g = D.games.filter(x => x[0] <= maxWeek);
   const clip = v => Math.max(-o.cap, Math.min(o.cap, v));
-  const pts = fit(n, g.map(([, h, hs, a, as, , neu]) => [ix(h), ix(a), neu, clip(hs - as)]), o.ridge);
+  let pts = fit(n, g.map(([, h, hs, a, as, , neu]) => [ix(h), ix(a), neu, clip(hs - as)]), o.ridge);
+  // Expected-margin cap: a margin is capped at the larger of the cap or the game's expected margin, so a big favorite
+  // that wins by more than expected is never penalized (and still gets no credit for running up the score).
+  // The expected margin comes from the ratings themselves, so refit a few times until it settles.
+  if (o.capMode === 'expected') for (let it = 0; it < 5; it++) {
+    pts = fit(n, g.map(([, h, hs, a, as, , neu]) => {
+      const e = pts.r[ix(h)] - pts.r[ix(a)] + (neu ? 0 : pts.hfa);
+      return [ix(h), ix(a), neu, Math.max(Math.min(-o.cap, e), Math.min(Math.max(o.cap, e), hs - as))];
+    }), o.ridge);
+  }
   const yrows = g.filter(x => x[8] != null && x[9] != null).map(([, h, , a, , , neu, , hy, ay]) => [ix(h), ix(a), neu, hy - ay]);
   const ypp = fit(n, yrows, o.ridge);
   // Convert the yards-per-play rating to points: regress capped margin on the predicted ypp edge
